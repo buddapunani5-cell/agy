@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+tweets.db
+.system_generated/
+scratch/
+*.log

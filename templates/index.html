@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Viewer &amp; Broadcaster</title>
+    <meta name="description" content="A premium developer dashboard to explore Google Cloud BigQuery release notes, filter updates, and broadcast them on X (Twitter).">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://www.gstatic.com/images/branding/product/1x/bigquery_64dp.png">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar - Logs & Activity -->
+        <aside class="sidebar">
+            <header class="sidebar-header">
+                <div class="brand-title">
+                    <span class="brand-icon">⚡</span>
+                    <span>BQ Broadcaster</span>
+                </div>
+            </header>
+            <main class="sidebar-content">
+                <h2 class="section-title">Logged Broadcasts</h2>
+                <div id="tweet-history" class="tweet-history-list">
+                    <div class="empty-state">
+                        <p>Loading broadcast logs...</p>
+                    </div>
+                </div>
+            </main>
+        </aside>
+
+        <!-- Main Feed Area -->
+        <main class="feed-area">
+            <!-- Header bar -->
+            <header class="feed-header">
+                <section class="header-left">
+                    <h1 class="header-title">BigQuery Release Notes</h1>
+                    <div class="feed-status">
+                        <span class="status-dot"></span>
+                        <span id="cache-time">Syncing...</span>
+                    </div>
+                </section>
+                <section class="header-actions">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" class="search-input" placeholder="Search release notes..." aria-label="Search release notes">
+                    </div>
+                    <button id="refresh-btn" class="btn btn-primary" aria-label="Refresh release notes">
+                        <span id="refresh-spinner" class="spinner" style="display: none;"></span>
+                        <span>Sync Now</span>
+                    </button>
+                </section>
+            </header>
+
+            <!-- Scrollable feed content -->
+            <section class="feed-content">
+                <!-- Filter categories -->
+                <div class="filter-bar-wrapper">
+                    <span class="filter-label">Filter by type:</span>
+                    <div id="filter-tags" class="filter-bar">
+                        <!-- Filled dynamically -->
+                        <span class="filter-badge active">All</span>
+                    </div>
+                </div>
+
+                <!-- Feed list container -->
+                <div id="feed-container" class="feed-container">
+                    <!-- Filled dynamically -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <header class="modal-header">
+                <h2 id="modal-title" class="modal-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color:#1d9bf0">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    Draft Tweet
+                </h2>
+                <button id="close-tweet-modal" class="close-btn" aria-label="Close modal">&times;</button>
+            </header>
+            <main class="modal-body">
+                <!-- Composer textarea -->
+                <div class="tweet-composer">
+                    <label for="tweet-textarea" style="font-weight:600;font-size:0.9rem;color:var(--text-secondary);margin-bottom:0.25rem;">Tweet Content</label>
+                    <textarea id="tweet-textarea" class="tweet-textarea" placeholder="What's happening in BigQuery?"></textarea>
+                    <div class="composer-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted)">Max 280 characters. Standard hashtags added.</span>
+                        <span id="char-count" class="char-counter">0/280</span>
+                    </div>
+                </div>
+
+                <!-- Release Note original preview -->
+                <div class="release-preview">
+                    <span class="preview-label">Release Update Details</span>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;align-items:center;">
+                        <span id="preview-type" class="type-badge">TYPE</span>
+                        <span id="preview-date" style="font-size:0.8rem;color:var(--text-secondary)">Date</span>
+                    </div>
+                    <div id="preview-text" style="color:var(--text-secondary);line-height:1.4;max-height:150px;overflow-y:auto;white-space:pre-wrap;padding-right:0.5rem;">
+                        Release note text...
+                    </div>
+                </div>
+            </main>
+            <footer class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="submit-tweet-btn" class="btn btn-tweet">
+                    <span>Broadcast on X</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
